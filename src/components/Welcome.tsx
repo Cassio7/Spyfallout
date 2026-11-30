@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { createGame, startRound } from "@/lib/game/gameLogic";
-import type { GameState, Player } from "@/lib/types";
+import type { GameState } from "@/lib/types";
+
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 10;
+
+// Interi da `from` a `to` inclusi
+const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
 export default function WelcomeGame() {
   const [playerCount, setPlayerCount] = useState(3);
@@ -8,20 +14,22 @@ export default function WelcomeGame() {
   const [playerNames, setPlayerNames] = useState<string[]>(Array(3).fill(""));
   const [game, setGame] = useState<GameState | null>(null);
   const [gameStarted, setGameStarted] = useState(false);
-  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
-  const [revealedPlayers, setRevealedPlayers] = useState<Set<string>>(new Set());
+  // I giocatori sono identificati per indice: due giocatori possono avere lo stesso nome
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [revealedPlayers, setRevealedPlayers] = useState<Set<number>>(new Set());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const playersContainerRef = useRef<HTMLDivElement>(null);
 
-  const handlePlayerCountChange = (count: number) => {
-    const prevHeight = playersContainerRef.current?.scrollHeight;
+  const selectedPlayer = selectedIndex !== null ? game?.players[selectedIndex] : undefined;
+
+  const handlePlayerCountChange = (value: number) => {
+    const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, Math.trunc(value) || MIN_PLAYERS));
     setPlayerCount(count);
-    setPlayerNames(Array(count).fill(""));
+    // Mantieni i nomi già inseriti
+    setPlayerNames((prev) => Array.from({ length: count }, (_, i) => prev[i] ?? ""));
 
     // Limita il numero di spie al numero di giocatori - 1
-    if (spyCount >= count) {
-      setSpyCount(Math.max(1, count - 1));
-    }
+    setSpyCount((prev) => Math.min(prev, count - 1));
   };
 
   useEffect(() => {
@@ -45,6 +53,12 @@ export default function WelcomeGame() {
       return;
     }
 
+    const normalizedNames = playerNames.map((n) => n.trim().toLowerCase());
+    if (new Set(normalizedNames).size !== normalizedNames.length) {
+      setErrorMessage("Ogni giocatore deve avere un nome diverso");
+      return;
+    }
+
     if (spyCount >= playerNames.length) {
       setErrorMessage("Il numero di spie deve essere inferiore al numero di giocatori");
       return;
@@ -63,15 +77,11 @@ export default function WelcomeGame() {
     setRevealedPlayers(new Set());
   };
 
-  const openPlayerModal = (player: Player) => {
-    setSelectedPlayer(player);
-  };
-
   const closeModal = () => {
-    if (selectedPlayer) {
-      setRevealedPlayers((prev) => new Set(prev).add(selectedPlayer.name));
+    if (selectedIndex !== null) {
+      setRevealedPlayers((prev) => new Set(prev).add(selectedIndex));
     }
-    setSelectedPlayer(null);
+    setSelectedIndex(null);
   };
 
   return (
@@ -84,27 +94,35 @@ export default function WelcomeGame() {
         {!gameStarted ? (
           <form onSubmit={handleStartGame} className="space-y-4">
             <div className="flex justify-between items-center">
-              <label>Numero giocatori</label>
-              <input
-                type="number"
-                min="2"
-                max="10"
+              <label htmlFor="player-count">Numero giocatori</label>
+              <select
+                id="player-count"
                 value={playerCount}
                 onChange={(e) => handlePlayerCountChange(Number(e.target.value))}
                 className="w-16 bg-gray-700 rounded px-2 py-1 text-center"
-              />
+              >
+                {range(MIN_PLAYERS, MAX_PLAYERS).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="flex justify-between items-center">
-              <label>Numero spie</label>
-              <input
-                type="number"
-                min="1"
-                max={Math.max(1, playerCount - 1)}
+              <label htmlFor="spy-count">Numero spie</label>
+              <select
+                id="spy-count"
                 value={spyCount}
                 onChange={(e) => setSpyCount(Number(e.target.value))}
                 className="w-16 bg-gray-700 rounded px-2 py-1 text-center"
-              />
+              >
+                {range(1, playerCount - 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div ref={playersContainerRef} className="space-y-2">
@@ -129,15 +147,19 @@ export default function WelcomeGame() {
             <p className="text-center font-semibold">{game?.round ? `Round ${game.round}` : "Partita pronta"}</p>
 
             <div className="flex justify-between items-center bg-gray-700 p-3 rounded-lg">
-              <label>Numero spie per prossimo round</label>
-              <input
-                type="number"
-                min="1"
-                max={Math.max(1, game?.players.length ? game.players.length - 1 : 1)}
+              <label htmlFor="next-spy-count">Numero spie per prossimo round</label>
+              <select
+                id="next-spy-count"
                 value={spyCount}
                 onChange={(e) => setSpyCount(Number(e.target.value))}
                 className="w-16 bg-gray-600 rounded px-2 py-1 text-center"
-              />
+              >
+                {range(1, (game?.players.length ?? MIN_PLAYERS) - 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <button onClick={handleStartRound} className="w-full bg-blue-600 hover:bg-blue-500 transition rounded-lg py-2">
@@ -148,11 +170,11 @@ export default function WelcomeGame() {
               <div className="space-y-2">
                 <p className="text-sm text-gray-400 text-center mb-3">👆 Clicca sul tuo nome per vedere il tuo ruolo</p>
                 {game.players.map((p, i) => {
-                  const hasRevealed = revealedPlayers.has(p.name);
+                  const hasRevealed = revealedPlayers.has(i);
                   return (
                     <button
                       key={i}
-                      onClick={() => !hasRevealed && openPlayerModal(p)}
+                      onClick={() => !hasRevealed && setSelectedIndex(i)}
                       disabled={hasRevealed}
                       className={`w-full p-4 rounded-lg text-left transition ${
                         hasRevealed ? "bg-gray-900 opacity-50 cursor-not-allowed" : "bg-gray-700 hover:bg-gray-600"
