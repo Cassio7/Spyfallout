@@ -33,16 +33,8 @@ export function startRound(game: GameState, spyCount: number = 1): GameState {
   // Scegli spie random (array di indici)
   const spyIndices = new Set<number>();
 
-  // Easter egg: "Cassio" non è mai spia
-  const cassioIndex = game.players.findIndex((p) => p.name.trim().toLowerCase() === "cassio");
-  const excludedIndices = cassioIndex !== -1 ? [cassioIndex] : [];
-
   while (spyIndices.size < Math.min(spyCount, game.players.length - 1)) {
-    const randomIndex = Math.floor(Math.random() * game.players.length);
-    // Salta Cassio se presente
-    if (!excludedIndices.includes(randomIndex)) {
-      spyIndices.add(randomIndex);
-    }
+    spyIndices.add(Math.floor(Math.random() * game.players.length));
   }
 
   // Copia TUTTI i ruoli disponibili (unici + ripetibili)

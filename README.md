@@ -1,41 +1,110 @@
-# Spyfall – Homemade Edition
+# Spyfallout
 
-This is a Spyfall-inspired party game rebuilt from scratch using Astro and TypeScript.
+A Spyfall-inspired party game rebuilt from scratch with Astro, React and TypeScript.
 
-The goal of the project is to provide a simple, fast, and fully client-side version of the game that can be played immediately without accounts, servers, or databases.
-
-Players enter their names, start a game, and play. Nothing is stored, nothing persists.
+The goal is a simple, fast, fully client-side game you can play immediately: no accounts, no server, no database. Players enter their names on one device, pass it around to see their role, and play. Nothing is stored, nothing persists.
 
 ## How the game works
 
 At the start of each round:
 
-- All players receive the same secret location and a unique role
+- Every player receives the same secret location and a role tied to that location
 - One or more players are spies and do not know the location
 
-Through turn-based questions and answers, players try to identify the spy, while the spy attempts to guess the location without being discovered.
+Through turn-based questions and answers, players try to identify the spy, while the spy tries to guess the location without being discovered.
+
+In the app:
+
+1. Choose the number of players (2–10) and spies, then enter every name.
+2. Press **Avvia round** to draw a location and assign roles.
+3. Each player taps their own name to see their role, then taps **Chiudi e passa il dispositivo** and hands the device on. A role can be revealed only once per round.
+4. Press **Avvia round** again for a new round. Locations are not repeated until every location has been played.
+
+## Running the project
+
+Requirements: Node.js 22.23.4 or newer (Astro 7 requirement) and npm.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+The dev server runs at <http://localhost:4321>. To test from a phone on the same Wi-Fi network, expose it on your LAN:
+
+```bash
+npm run dev -- --host
+```
+
+### Production build
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview
+```
+
+`npm run build` writes a fully static site to `dist/`, which can be deployed to any static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages, …). `npm run preview` serves that build locally.
+
+### Scripts
+
+| Command           | What it does                             |
+| ----------------- | ---------------------------------------- |
+| `npm run dev`     | Start the dev server with hot reload     |
+| `npm run build`   | Build the static site into `dist/`       |
+| `npm run preview` | Serve the production build locally       |
+| `npm run astro`   | Run the Astro CLI (`npm run astro -- …`) |
+
+## Project structure
+
+```
+src/
+├── components/Welcome.tsx   # The whole game UI (React island)
+├── layouts/Layout.astro     # Page shell and navbar
+├── lib/
+│   ├── data/locations.ts    # Locations and their roles
+│   ├── game/gameLogic.ts    # createGame / startRound (pure functions)
+│   └── types.ts             # Player, Job, Location, GameState
+├── pages/index.astro        # Single page that mounts the game
+└── styles/global.css        # Tailwind entry point
+public/                      # Logo and favicon
+```
+
+## Adding a location
+
+Add an entry to `LOCATIONS` in `src/lib/data/locations.ts`:
+
+```ts
+{
+  name: "Pizzeria",
+  jobs: [
+    { name: "Pizzaiolo", isRepeatable: false },
+    { name: "Cameriere", isRepeatable: true },
+    { name: "Cliente", isRepeatable: true },
+  ],
+},
+```
+
+Each non-spy player gets a distinct role while unused roles remain. Once they run out, roles marked `isRepeatable: true` are handed out again, so give every location at least one repeatable role to support large groups.
 
 ## Design choices
 
-- Fully client-side logic
+- Fully client-side logic, statically built
 - No backend, no database, no sessions
 - Game state exists only in memory
-- Locations are never repeated within the same game
-- Flexible rules that allow meme-oriented variations
-
-## Features
-
-- Fast game setup
-- Multiple locations with role-based gameplay
-- Support for custom and unconventional locations
-- Optional meme rules (e.g. specific player names triggering special behavior)
-- Mobile-friendly by design
+- Locations are never repeated within the same game until all have been used
+- Custom, meme-oriented locations and roles
 
 ## Tech stack
 
-- Astro
+- [Astro](https://astro.build) 7
+- [React](https://react.dev) 19
 - TypeScript
-- Tailwind CSS
+- [Tailwind CSS](https://tailwindcss.com) 4
 
 ## Disclaimer
 
