@@ -174,7 +174,7 @@ export default function WelcomeGame() {
       {/* MODAL ERRORE */}
       {errorMessage && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50"
+          className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50"
           onClick={() => setErrorMessage(null)}
         >
           <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
@@ -195,7 +195,7 @@ export default function WelcomeGame() {
 
       {/* MODAL GIOCATORE */}
       {selectedPlayer && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50" onClick={closeModal}>
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50" onClick={closeModal}>
           <div className="bg-gray-800 p-8 rounded-2xl shadow-2xl max-w-md w-full" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-3xl font-bold text-center mb-6">{selectedPlayer.name}</h2>
 
