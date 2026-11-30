@@ -15,10 +15,12 @@ Through turn-based questions and answers, players try to identify the spy, while
 
 In the app:
 
-1. Choose the number of players (2–10) and spies, then enter every name.
-2. Press **Avvia round** to draw a location and assign roles.
-3. Each player taps their own name to see their role, then taps **Chiudi e passa il dispositivo** and hands the device on. A role can be revealed only once per round.
-4. Press **Avvia round** again for a new round. Locations are not repeated until every location has been played.
+1. Choose the number of players (2–10) and spies, enter every name and press **Inizia partita**.
+2. Press **Avvia il round 1** to draw a location and assign roles.
+3. Each player taps their own name, checks it is their card, taps **Gira la carta** to see location and role, then **Fatto, passa il telefono** and hands the device on. A card counts as seen only once it has been flipped, and each card can be flipped only once per round. Spy and non-spy cards look the same, so a glance from across the table gives nothing away.
+4. Once everyone has seen their card, the **Presentatevi** step starts: going clockwise from the player the app names (a different one each round), everyone says one thing about their role without naming the location. Press **Tutti hanno parlato** when the last player has spoken.
+5. Set the question time (1–15 minutes, 5 by default) and press **Avvia il timer**. Players take turns asking each other questions; the timer can be paused or reset. When it runs out the phone beeps and vibrates, and the group votes out loud on who the spy is (the vote happens in real life, not in the app).
+6. Press **Nuovo round** for the next round. Locations are not repeated until every location has been played.
 
 ## Running the project
 
@@ -63,7 +65,10 @@ npm run preview
 
 ```
 src/
-├── components/Welcome.tsx   # The whole game UI (React island)
+├── components/
+│   ├── Welcome.tsx          # Game UI: setup, rounds, role cards (React island)
+│   ├── QuestionTimer.tsx    # Countdown for the question phase
+│   └── controls.tsx         # Shared stepper and arrow
 ├── layouts/Layout.astro     # Page shell and navbar
 ├── lib/
 │   ├── data/locations.ts    # Locations and their roles
@@ -105,6 +110,7 @@ Each non-spy player gets a distinct role while unused roles remain. Once they ru
 - [React](https://react.dev) 19
 - TypeScript
 - [Tailwind CSS](https://tailwindcss.com) 4
+- Mona Sans and Geist Mono, self-hosted through Fontsource (no font requests to third parties)
 
 ## Disclaimer
 
